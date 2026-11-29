@@ -186,6 +186,10 @@ jobs:
           set -xeuo pipefail
           cd ~/cronet-go
           if [[ "${{ matrix.variant }}" == "musl" ]]; then
+            # downloads.openwrt.org returns 503 for 23.05.5 (since 2026-11-29);
+            # archive.openwrt.org serves the same toolchains. Drop once upstream is fixed.
+            sed -i 's#https://downloads.openwrt.org/releases/#https://archive.openwrt.org/releases/#' naiveproxy/src/get-openwrt.sh
+            grep -n 'archive.openwrt.org' naiveproxy/src/get-openwrt.sh
             go run ./cmd/build-naive --target=linux/${{ matrix.arch }} --libc=musl download-toolchain
           else
             go run ./cmd/build-naive --target=linux/${{ matrix.arch }} download-toolchain
